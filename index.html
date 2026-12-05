@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050810">
+  <meta name="description" content="免费、无需注册的汇率大盘换算器，支持人民币、港币及全球主要货币，显示行情更新时间与数据状态。">
+  <title>汇率大盘换算器｜人民币兑港币</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#converter">跳到汇率换算</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="汇率大盘首页">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>汇率大盘</strong><small>FX BOARD</small></span>
+      </a>
+      <div class="header-actions">
+        <div class="connection" role="status" aria-live="polite">
+          <span class="status-dot is-connecting" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">连接行情</span>
+        </div>
+        <button class="button button-primary" id="refreshButton" type="button">刷新行情</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker-shell" id="top">
+    <div class="ticker-label"><span class="status-dot" aria-hidden="true"></span>市场速览</div>
+    <div class="ticker" aria-label="主要货币最新参考汇率">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+
+  <main class="page-shell">
+    <section class="page-heading" aria-labelledby="pageTitle">
+      <div>
+        <p class="overline">FREE CURRENCY WORKSPACE</p>
+        <h1 id="pageTitle">全球汇率，<span>一屏换算。</span></h1>
+        <p class="intro">以人民币兑港币为默认组合，支持全球币种交叉换算。免费、无需注册，也不保存你的换算记录。</p>
+      </div>
+      <div class="market-time">
+        <span class="label">行情时间</span>
+        <strong id="marketTime">读取中</strong>
+        <span id="marketTimeNote">正在连接免费公开数据源</span>
+      </div>
+    </section>
+
+    <div class="notice" id="notice" role="status" hidden>
+      <span id="noticeText"></span>
+      <button type="button" id="noticeRetry">重新连接</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel converter-panel" id="converter" aria-labelledby="converterTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="overline">CONVERTER</p>
+            <h2 id="converterTitle">换算工作台</h2>
+          </div>
+          <span class="reference-badge">参考汇率</span>
+        </div>
+
+        <div class="amount-block">
+          <label for="amountInput">换算金额</label>
+          <div class="amount-input-wrap">
+            <input id="amountInput" class="number-input" type="number" inputmode="decimal" min="0" step="any" value="100" aria-describedby="amountError">
+            <span id="amountCurrency">CNY</span>
+          </div>
+          <p class="field-error" id="amountError" aria-live="polite"></p>
+        </div>
+
+        <div class="currency-grid">
+          <div class="select-block">
+            <label for="fromCurrency">从</label>
+            <select id="fromCurrency" aria-label="原币种"></select>
+          </div>
+          <button class="swap-button" id="swapButton" type="button" aria-label="互换原币种和目标币种">
+            <span aria-hidden="true">⇄</span><span>互换</span>
+          </button>
+          <div class="select-block">
+            <label for="toCurrency">至</label>
+            <select id="toCurrency" aria-label="目标币种"></select>
+          </div>
+        </div>
+
+        <div class="quick-row" aria-label="快捷金额">
+          <span>快捷金额</span>
+          <div class="quick-buttons">
+            <button type="button" data-amount="100">100</button>
+            <button type="button" data-amount="1000">1,000</button>
+            <button type="button" data-amount="10000">10,000</button>
+            <button type="button" data-amount="50000">50,000</button>
+          </div>
+        </div>
+
+        <div class="result-block" id="resultBlock" aria-live="polite">
+          <p class="result-caption" id="resultCaption">100 人民币可兑换</p>
+          <div class="result-main">
+            <output id="resultValue" class="result-value">117.2616</output>
+            <span id="resultCurrency">HKD</span>
+          </div>
+          <p class="result-name" id="resultName">港币</p>
+          <div class="rate-pair">
+            <span id="directRate">1 CNY = 1.172616 HKD</span>
+            <span id="inverseRate">1 HKD = 0.852806 CNY</span>
+          </div>
+          <button class="button button-secondary" id="copyButton" type="button">复制换算结果</button>
+        </div>
+
+        <div class="converter-footer">
+          <label class="auto-refresh" for="autoRefresh">
+            <input type="checkbox" id="autoRefresh" checked>
+            <span>每 5 分钟检查更新</span>
+          </label>
+          <span id="lastChecked">尚未检查</span>
+        </div>
+      </section>
+
+      <section class="panel market-panel" aria-labelledby="marketTitle">
+        <div class="panel-heading market-heading">
+          <div>
+            <p class="overline">MARKET BOARD</p>
+            <h2 id="marketTitle">货币大盘</h2>
+          </div>
+          <span class="market-base" id="marketBase">1 CNY 可兑换</span>
+        </div>
+
+        <div class="market-tools">
+          <label class="search-wrap" for="currencySearch">
+            <span class="sr-only">搜索币种</span>
+            <input type="search" id="currencySearch" placeholder="搜索代码或名称" autocomplete="off">
+          </label>
+          <div class="segmented" aria-label="货币列表范围">
+            <button type="button" id="popularTab" class="is-active" aria-pressed="true">主要</button>
+            <button type="button" id="allTab" aria-pressed="false">全部</button>
+          </div>
+        </div>
+
+        <div class="market-columns" aria-hidden="true">
+          <span>币种</span><span>参考价</span><span>操作</span>
+        </div>
+        <div class="market-list" id="marketList" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <strong>没有匹配的币种</strong>
+          <span>试试输入 CNY、港币或其他货币代码。</span>
+        </div>
+        <p class="market-hint">点击“换算”可将该币种设为目标货币。</p>
+      </section>
+    </div>
+
+    <section class="lower-grid">
+      <div class="amount-table-section">
+        <div class="section-title-row">
+          <div>
+            <p class="overline">QUICK REFERENCE</p>
+            <h2>常用金额对照</h2>
+          </div>
+          <span id="tablePair">CNY → HKD</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th id="tableFromHeading">人民币（CNY）</th><th id="tableToHeading">港币（HKD）</th></tr></thead>
+            <tbody id="amountTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="data-notes" aria-labelledby="dataNotesTitle">
+        <p class="overline">DATA NOTES</p>
+        <h2 id="dataNotesTitle">免费数据，透明使用</h2>
+        <dl>
+          <div><dt>数据源</dt><dd><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API 开放接口</a></dd></div>
+          <div><dt>更新方式</dt><dd>打开页面自动获取，可手动刷新；免费行情更新频率由数据提供方决定。</dd></div>
+          <div><dt>本地缓存</dt><dd>仅在此浏览器保存最近行情，用于断网时查看，不会跨设备同步。</dd></div>
+          <div><dt>下次预计更新</dt><dd id="nextUpdate">由数据源返回</dd></div>
+        </dl>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>汇率仅供参考，不构成投资或交易建议。实际银行、电汇及找换店价格可能包含点差和手续费。</p>
+    <a href="#top">返回顶部 ↑</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
